@@ -5,8 +5,8 @@ from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
 
 # Renderの環境変数からキーを安全に読み込む
-LINE_CHANNEL_ACCESS_TOKEN = os.environ.get('S7api9kdrC5Md/K28Y8BiAf6rtnYQ98B7F/vEB6r1TOx7UEwAOJBNVGapCrZDow0cvESOSVaxujynT5qoAcbsXOYVMfRyAkCcfl6eY8MTqIlQ9Y1N3FLtFMVZs8b8e2NceG+GcwqLkqR5nRIlwmSrAdB04t89/1O/w1cDnyilFU=')
-LINE_CHANNEL_SECRET = os.environ.get('af5be3e58c8cb68e0318e58902d8999c')
+LINE_CHANNEL_ACCESS_TOKEN = os.environ.get('LINE_CHANNEL_ACCESS_TOKEN')
+LINE_CHANNEL_SECRET = os.environ.get('LINE_CHANNEL_SECRET')
 
 app = Flask(__name__)
 
