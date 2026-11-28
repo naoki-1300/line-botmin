@@ -59,7 +59,7 @@ def handle_message(event):
 
     # 5. それ以外の言葉
     else:
-        reply_text = f"Botminからの返信：『{user_text}』ですね！"
+        reply_text = f"{user_text}"
 
     line_bot_api.reply_message(
         event.reply_token,
