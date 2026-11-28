@@ -29,7 +29,7 @@ def webhook():
 @handler.add(MessageEvent, message=TextMessage)
 def handle_message(event):
     # 全角スペースを半角に変換して前後の空白を削除
-    user_text = event.message.text.replace("　", " ").strip()
+    user_text = event.message.text.strip()
 
     # 1. 割り勘計算（「割り勘 12000 4」のようにスペース区切りで送信）
     if user_text.startswith("割り勘"):
