@@ -56,21 +56,35 @@ def handle_message(event):
                 "例：割り勘 12000 4"
             )
 
-    # 2. おみくじ
+    # 2. 「おみくじ」に反応
     elif user_text == "おみくじ":
         results = ["大吉", "中吉", "小吉", "吉", "末吉", "凶"]
         items = ["スマホ", "コーヒー", "青いペン", "イヤホン", "おにぎり", "ハンカチ"]
-        reply_text = f"【おみくじ結果】\n運勢：{random.choice(results)}\nラッキーアイテム：{random.choice(items)}"
+        fortune = random.choice(results)
+        item = random.choice(items)
+        reply_text = f"【おみくじ結果】\n運勢：{fortune}\nラッキーアイテム：{item}"
 
-    # 3. ヘルプ・使い方
-    elif user_text in ["ヘルプ", "使い方"]:
+    # 3. 「サイコロ」に反応
+    elif user_text == "サイコロ":
+        num = random.randint(1, 6)
+        reply_text = f"🎲 サイコロの目は「{num}」です！"
+
+    # 4. 「じゃんけん」に反応
+    elif user_text == "じゃんけん":
+        hand = random.choice(["✊ グー", "✌️ チョキ", "✋ パー"])
+        reply_text = f"じゃんけん…ポン！\nBotminは「{hand}」を出しました！"
+
+    # 5. 「ヘルプ」や「使い方」に反応
+     elif user_text in ["ヘルプ", "使い方"]:
         reply_text = (
-            "【使える機能一覧】\n"
-            "💰 割り勘計算\n"
+            "【使えるキーワード一覧】\n"
+            "・割り勘計算\n"
             "「割り勘 合計金額 人数」と送信\n"
             "（例：割り勘 12000 4）\n\n"
-            "⛩️ おみくじ\n"
-            "「おみくじ」と送信"
+            "・おみくじ\n"
+            "・サイコロ\n"
+            "・じゃんけん\n"
+            "その他の言葉はオウム返しします！"
         )
 
     # 4. それ以外の言葉
