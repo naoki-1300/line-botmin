@@ -75,7 +75,7 @@ def handle_message(event):
         reply_text = f"じゃんけん…ポン！\nBotminは「{hand}」を出しました！"
 
     # 5. 「ヘルプ」や「使い方」に反応
-     elif user_text in ["ヘルプ", "使い方"]:
+    elif user_text in ["ヘルプ", "使い方"]:
         reply_text = (
             "【使えるキーワード一覧】\n"
             "・割り勘計算\n"
