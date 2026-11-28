@@ -1,5 +1,6 @@
 import os
 import random
+import math
 from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
 from linebot.exceptions import InvalidSignatureError
@@ -27,37 +28,52 @@ def webhook():
 
 @handler.add(MessageEvent, message=TextMessage)
 def handle_message(event):
-    user_text = event.message.text.strip()
+    # 全角スペースを半角に変換して前後の空白を削除
+    user_text = event.message.text.replace("　", " ").strip()
 
-    # 1. 「おみくじ」に反応
-    if user_text == "おみくじ":
+    # 1. 割り勘計算（「割り勘 12000 4」のようにスペース区切りで送信）
+    if user_text.startswith("割り勘"):
+        parts = user_text.split()
+        if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+            total = int(parts[1])
+            people = int(parts[2])
+            if people <= 0:
+                reply_text = "人数は1人以上で入力してください！"
+            else:
+                per_person = math.ceil(total / people)
+                per_person_100 = math.ceil(total / people / 100) * 100
+                remainder = (per_person_100 * people) - total
+                reply_text = (
+                    f"【割り勘計算結果】\n"
+                    f"合計：{total:,}円 ／ {people}人\n\n"
+                    f"・1人あたり：{per_person:,}円\n"
+                    f"・100円単位なら：{per_person_100:,}円\n"
+                    f"（お釣り・余り：{remainder:,}円）"
+                )
+        else:
+            reply_text = (
+                "割り勘の使い方はスペースで区切って送ってください！\n"
+                "例：割り勘 12000 4"
+            )
+
+    # 2. おみくじ
+    elif user_text == "おみくじ":
         results = ["大吉", "中吉", "小吉", "吉", "末吉", "凶"]
         items = ["スマホ", "コーヒー", "青いペン", "イヤホン", "おにぎり", "ハンカチ"]
-        fortune = random.choice(results)
-        item = random.choice(items)
-        reply_text = f"【おみくじ結果】\n運勢：{fortune}\nラッキーアイテム：{item}"
+        reply_text = f"【おみくじ結果】\n運勢：{random.choice(results)}\nラッキーアイテム：{random.choice(items)}"
 
-    # 2. 「サイコロ」に反応
-    elif user_text == "サイコロ":
-        num = random.randint(1, 6)
-        reply_text = f"🎲 サイコロの目は「{num}」です！"
-
-    # 3. 「じゃんけん」に反応
-    elif user_text == "じゃんけん":
-        hand = random.choice(["✊ グー", "✌️ チョキ", "✋ パー"])
-        reply_text = f"じゃんけん…ポン！\nBotminは「{hand}」を出しました！"
-
-    # 4. 「ヘルプ」や「使い方」に反応
+    # 3. ヘルプ・使い方
     elif user_text in ["ヘルプ", "使い方"]:
         reply_text = (
-            "【使えるキーワード一覧】\n"
-            "・おみくじ\n"
-            "・サイコロ\n"
-            "・じゃんけん\n"
-            "その他の言葉はオウム返しします！"
+            "【使える機能一覧】\n"
+            "💰 割り勘計算\n"
+            "「割り勘 合計金額 人数」と送信\n"
+            "（例：割り勘 12000 4）\n\n"
+            "⛩️ おみくじ\n"
+            "「おみくじ」と送信"
         )
 
-    # 5. それ以外の言葉
+    # 4. それ以外の言葉
     else:
         reply_text = f"{user_text}"
 
