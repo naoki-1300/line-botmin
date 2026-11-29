@@ -90,8 +90,8 @@ def handle_message(event):
         hand = random.choice(["✊ グー", "✌️ チョキ", "✋ パー"])
         reply_text = f"じゃんけん…ポン！\nBotminは「{hand}」を出しました！"
 
-    # 5. 「ヘルプ」や「使い方」に反応
-    elif user_text in ["ヘルプ", "使い方"]:
+    # 5. 「ヘルプ」や「使い方」や「メニュー」に反応
+    elif user_text in ["ヘルプ", "使い方", "メニュー"]:
         reply_text = (
             "【使えるキーワード一覧】\n"
             "・割り勘計算（例：割り勘 12000 4）\n"
