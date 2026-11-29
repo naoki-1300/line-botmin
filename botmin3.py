@@ -17,7 +17,7 @@ line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(LINE_CHANNEL_SECRET)
 
 # ★追加：送信したい写真のURL（https:// で始まる画像の直接URLに書き換えてください）
-IMAGE_URL = "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png"
+IMAGE_URL = "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true"
 
 @app.route("/webhook", methods=['POST'])
 def webhook():
