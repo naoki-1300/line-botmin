@@ -81,7 +81,7 @@ def handle_message(event):
         return  # 写真を送ったらここで処理を終了する
 
     # ★変更：「Pythonコード」と送られた場合にPython風の解説＋GitHubリンクを送信（メニュー非掲載）
-    elif user_text.lower().startwith("pythonコード"):
+    elif user_text.lower().startswith("pythonコード"):
         reply_text = (
             "# Botmin System Info\n"
             "bot_info = {\n"
