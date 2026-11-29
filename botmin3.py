@@ -66,7 +66,7 @@ def handle_message(event):
                 "例：ルーレット ラーメン カレー 寿司"
             )
 
-    # 2. 割り勘計算（「割り勘 12000 4」のようにスペース区切りで送信）
+    # 2. 割り勘計算（「割り勘 1200 4」のようにスペース区切りで送信）
     elif user_text.startswith("割り勘"):
         parts = user_text.split()
         if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
@@ -88,7 +88,7 @@ def handle_message(event):
         else:
             reply_text = (
                 "割り勘の使い方は「割り勘 合計金額 人数」で送信してください！\n"
-                "例：割り勘 12000 4"
+                "例：割り勘 1200 4"
             )
 
     # 3. 「おみくじ」に反応
@@ -114,7 +114,7 @@ def handle_message(event):
         reply_text = (
             "【使えるキーワード一覧】\n"
             "・ルーレット（例：ルーレット ラーメン カレー 寿司）\n"
-            "・割り勘計算（例：割り勘 12000 4）\n"
+            "・割り勘計算（例：割り勘 1200 4）\n"
             "・おみくじ\n"
             "・サイコロ\n"
             "・じゃんけん\n"
