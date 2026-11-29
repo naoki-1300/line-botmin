@@ -15,7 +15,7 @@ app = Flask(__name__)
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(LINE_CHANNEL_SECRET)
 
-# ★変更：送信したい写真のURLリスト（末尾に ?raw=true をつけて追加していけます）
+# 送信したい写真のURLリスト（末尾に ?raw=true をつけて追加していけます）
 IMAGE_URLS = [
     "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true",
     "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
@@ -38,7 +38,6 @@ def webhook():
 @handler.add(MessageEvent, message=StickerMessage)
 def handle_sticker(event):
     if event.source.type == "user":
-        # ★変更：リストの中からランダムで1枚のURLを選ぶ
         selected_image = random.choice(IMAGE_URLS)
         line_bot_api.reply_message(
             event.reply_token,
@@ -69,8 +68,20 @@ def handle_message(event):
     else:
         user_text = raw_text
 
+    # ★変更：「サカバンバスピス」または「さかばんばすぴす」が含まれる文章に反応して写真を送信
+    if "サカバンバスピス" in user_text or "さかばんばすぴす" in user_text:
+        selected_image = random.choice(IMAGE_URLS)
+        line_bot_api.reply_message(
+            event.reply_token,
+            ImageSendMessage(
+                original_content_url=selected_image,
+                preview_image_url=selected_image
+            )
+        )
+        return  # 写真を送ったらここで処理を終了する
+
     # 1. ルーレット機能（「ルーレット ラーメン カレー 寿司」のようにスペース区切りで送信）
-    if user_text.startswith("ルーレット"):
+    elif user_text.startswith("ルーレット"):
         parts = user_text.split()
         # 選択肢が2つ以上ある場合のみルーレットを回す
         if len(parts) >= 3:
@@ -139,6 +150,7 @@ def handle_message(event):
             "・おみくじ\n"
             "・サイコロ\n"
             "・じゃんけん\n"
+            "・サカバンバスピス（ランダムで写真が出ます）\n"
             "その他の言葉はオウム返しします！\n\n"
             "【注意】\n"
             "botの起動に30秒から1分かかるため、最初の1通目のメッセージに応答できない可能性があります"
