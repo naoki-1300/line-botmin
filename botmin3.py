@@ -80,10 +80,15 @@ def handle_message(event):
         )
         return  # 写真を送ったらここで処理を終了する
 
-    # ★追加：「Pythonコード」と送られた場合に自分自身のコードを送信（メニュー非掲載）
+    # ★修正：「Pythonコード」と送られた場合に自分自身のコードを分割して送信（メニュー非掲載）
     elif user_text.lower() == "pythonコード":
         with open(__file__, "r", encoding="utf-8") as f:
-            reply_text = f.read()
+            code_text = f.read()
+        # LINEの1通あたり5000文字制限を回避するため4500文字ずつ分割（最大5通まで）
+        chunks = [code_text[i:i+4500] for i in range(0, len(code_text), 4500)][:5]
+        messages = [TextSendMessage(text=chunk) for chunk in chunks]
+        line_bot_api.reply_message(event.reply_token, messages)
+        return
 
     # 「自己紹介」から始まる文章に反応
     elif user_text.startswith("自己紹介"):
@@ -157,7 +162,7 @@ def handle_message(event):
         reply_text = (
             "【使えるキーワード一覧】\n"
             "・自己紹介\n"
-            "・ルーレット（例：ルーレット A B C）\n"
+            "・ルーレット\n（例：ルーレット A B C）\n"
             "・割り勘計算\n（例：割り勘 1200 4）\n"
             "・おみくじ\n"
             "・サイコロ\n"
