@@ -4,7 +4,7 @@ import random
 import math
 from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
-from linebot.exceptions import InvalidSignatureError, LineBotApiError
+from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
 
 LINE_CHANNEL_ACCESS_TOKEN = os.environ.get('LINE_CHANNEL_ACCESS_TOKEN')
@@ -48,42 +48,23 @@ def handle_message(event):
     else:
         user_text = raw_text
 
-    # 1. ルーレット機能
+    # 1. ルーレット機能（「ルーレット ラーメン カレー 寿司」のようにスペース区切りで送信）
     if user_text.startswith("ルーレット"):
         parts = user_text.split()
-        # 「ルーレット 田中 佐藤 鈴木」のように名前が指定された場合
-        if len(parts) >= 2:
+        # 選択肢が2つ以上ある場合のみルーレットを回す
+        if len(parts) >= 3:
             candidates = parts[1:]
             winner = random.choice(candidates)
             reply_text = (
                 f"🎯 【ルーレット結果】\n"
-                f"候補：{', '.join(candidates)}\n\n"
-                f"選ばれたのは…\n"
-                f"👉「{winner}」さんです！"
+                f"「{winner}」"
             )
-        # 「ルーレット」だけ送られた場合（グループメンバーの自動取得を試みる）
+        # 「ルーレット」だけ、または選択肢が1つだけの場合
         else:
-            if source_type == "group":
-                try:
-                    group_id = event.source.group_id
-                    member_ids = line_bot_api.get_group_member_ids(group_id)
-                    chosen_id = random.choice(member_ids)
-                    profile = line_bot_api.get_group_member_profile(group_id, chosen_id)
-                    reply_text = (
-                        f"🎯 【グループ内ルーレット】\n"
-                        f"選ばれたのは…\n"
-                        f"👉「{profile.display_name}」さんです！"
-                    )
-                except LineBotApiError:
-                    reply_text = (
-                        "メンバーの自動取得が制限されているため、名前を指定して送ってください！\n"
-                        "例：@ボットミン ルーレット 田中 佐藤 鈴木"
-                    )
-            else:
-                reply_text = (
-                    "グループ内で使うか、候補の名前をスペースで区切って送ってください！\n"
-                    "例：ルーレット 田中 佐藤 鈴木"
-                )
+            reply_text = (
+                "ルーレットを回すには、選択肢を2つ以上スペースで区切って入力してください！\n"
+                "例：ルーレット ラーメン カレー 寿司"
+            )
 
     # 2. 割り勘計算（「割り勘 12000 4」のようにスペース区切りで送信）
     elif user_text.startswith("割り勘"):
@@ -132,7 +113,7 @@ def handle_message(event):
     elif user_text in ["ヘルプ", "使い方", "メニュー"]:
         reply_text = (
             "【使えるキーワード一覧】\n"
-            "・ルーレット（例：ルーレット Aさん Bさん）\n"
+            "・ルーレット（例：ルーレット ラーメン カレー 寿司）\n"
             "・割り勘計算（例：割り勘 12000 4）\n"
             "・おみくじ\n"
             "・サイコロ\n"
