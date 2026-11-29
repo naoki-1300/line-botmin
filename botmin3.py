@@ -29,7 +29,22 @@ def webhook():
 @handler.add(MessageEvent, message=TextMessage)
 def handle_message(event):
     # 全角スペースを半角に変換して前後の空白を削除
-    user_text = event.message.text.strip()
+    raw_text = event.message.text.replace("　", " ").strip()
+    source_type = event.source.type  # "user"（個人）, "group"（グループ）, "room"（複数人）
+
+    # グループ・複数人トークの場合はメンションがある時だけ反応する
+    if source_type in ["group", "room"]:
+        # 半角・全角の表記ゆれを統一して判定
+        normalized = raw_text.replace("＠", "@").replace("（", "(").replace("）", ")")
+        mention_tag = "@ボットミン(Bata)"
+
+        if mention_tag not in normalized:
+            return  # メンションがなければ何もせず終了
+
+        # コマンド判定しやすいようにメンション部分を取り除く
+        user_text = normalized.replace(mention_tag, "").strip()
+    else:
+        user_text = raw_text
 
     # 1. 割り勘計算（「割り勘 12000 4」のようにスペース区切りで送信）
     if user_text.startswith("割り勘"):
@@ -78,14 +93,14 @@ def handle_message(event):
     elif user_text in ["ヘルプ", "使い方"]:
         reply_text = (
             "【使えるキーワード一覧】\n"
-            "・割り勘計算\n"
+            "・割り勘計算（例：割り勘 12000 4）\n"
             "・おみくじ\n"
             "・サイコロ\n"
             "・じゃんけん\n"
             "その他の言葉はオウム返しします！"
         )
 
-    # 4. それ以外の言葉
+    # 6. それ以外の言葉
     else:
         reply_text = f"{user_text}"
 
