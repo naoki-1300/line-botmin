@@ -17,9 +17,9 @@ handler = WebhookHandler(LINE_CHANNEL_SECRET)
 
 # 送信したい写真のURLリスト（末尾に ?raw=true をつけて追加していけます）
 IMAGE_URLS = [
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true",
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
+    "https://github.com",
+    "https://github.com",
+    "https://github.com",
 ]
 
 @app.route("/webhook", methods=['POST'])
@@ -80,15 +80,21 @@ def handle_message(event):
         )
         return  # 写真を送ったらここで処理を終了する
 
-    # ★修正：「Pythonコード」と送られた場合に自分自身のコードを分割して送信（メニュー非掲載）
+    # ★変更：「Pythonコード」と送られた場合にPython風の解説＋GitHubリンクを送信（メニュー非掲載）
     elif user_text.lower() == "pythonコード":
-        with open(__file__, "r", encoding="utf-8") as f:
-            code_text = f.read()
-        # LINEの1通あたり5000文字制限を回避するため4500文字ずつ分割（最大5通まで）
-        chunks = [code_text[i:i+4500] for i in range(0, len(code_text), 4500)][:5]
-        messages = [TextSendMessage(text=chunk) for chunk in chunks]
-        line_bot_api.reply_message(event.reply_token, messages)
-        return
+        reply_text = (
+            "# Botmin System Info\n"
+            "bot_info = {\n"
+            '    "name": "Botmin",\n'
+            '    "language": "Python 3",\n'
+            '    "framework": "Flask",\n'
+            '    "library": "line-bot-sdk",\n'
+            '    "server": "Render"\n'
+            "}\n\n"
+            "# ソースコード全文はこちら (GitHub)\n"
+            'source_url = "https://github.com"\n'
+            "print(source_url)"
+        )
 
     # 「自己紹介」から始まる文章に反応
     elif user_text.startswith("自己紹介"):
@@ -162,7 +168,7 @@ def handle_message(event):
         reply_text = (
             "【使えるキーワード一覧】\n"
             "・自己紹介\n"
-            "・ルーレット\n（例：ルーレット A B C）\n"
+            "・ルーレット（例：ルーレット A B C）\n"
             "・割り勘計算\n（例：割り勘 1200 4）\n"
             "・おみくじ\n"
             "・サイコロ\n"
