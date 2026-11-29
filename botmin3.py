@@ -4,7 +4,7 @@ import random
 import math
 from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
-from linebot.exceptions import InvalidSignatureError
+from linebot.exceptions import InvalidSignatureError, LineBotApiError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
 
 LINE_CHANNEL_ACCESS_TOKEN = os.environ.get('LINE_CHANNEL_ACCESS_TOKEN')
@@ -47,8 +47,45 @@ def handle_message(event):
     else:
         user_text = raw_text
 
-    # 1. 割り勘計算（「割り勘 12000 4」のようにスペース区切りで送信）
-    if user_text.startswith("割り勘"):
+    # 1. ルーレット機能
+    if user_text.startswith("ルーレット"):
+        parts = user_text.split()
+        # 「ルーレット 田中 佐藤 鈴木」のように名前が指定された場合
+        if len(parts) >= 2:
+            candidates = parts[1:]
+            winner = random.choice(candidates)
+            reply_text = (
+                f"🎯 【ルーレット結果】\n"
+                f"候補：{', '.join(candidates)}\n\n"
+                f"選ばれたのは…\n"
+                f"👉「{winner}」さんです！"
+            )
+        # 「ルーレット」だけ送られた場合（グループメンバーの自動取得を試みる）
+        else:
+            if source_type == "group":
+                try:
+                    group_id = event.source.group_id
+                    member_ids = line_bot_api.get_group_member_ids(group_id)
+                    chosen_id = random.choice(member_ids)
+                    profile = line_bot_api.get_group_member_profile(group_id, chosen_id)
+                    reply_text = (
+                        f"🎯 【グループ内ルーレット】\n"
+                        f"選ばれたのは…\n"
+                        f"👉「{profile.display_name}」さんです！"
+                    )
+                except LineBotApiError:
+                    reply_text = (
+                        "メンバーの自動取得が制限されているため、名前を指定して送ってください！\n"
+                        "例：@ボットミン ルーレット 田中 佐藤 鈴木"
+                    )
+            else:
+                reply_text = (
+                    "グループ内で使うか、候補の名前をスペースで区切って送ってください！\n"
+                    "例：ルーレット 田中 佐藤 鈴木"
+                )
+
+    # 2. 割り勘計算（「割り勘 12000 4」のようにスペース区切りで送信）
+    elif user_text.startswith("割り勘"):
         parts = user_text.split()
         if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
             total = int(parts[1])
@@ -72,7 +109,7 @@ def handle_message(event):
                 "例：割り勘 12000 4"
             )
 
-    # 2. 「おみくじ」に反応
+    # 3. 「おみくじ」に反応
     elif user_text == "おみくじ":
         results = ["大吉", "中吉", "小吉", "吉", "末吉", "凶"]
         items = ["スマホ", "コーヒー", "青いペン", "イヤホン", "おにぎり", "ハンカチ"]
@@ -80,28 +117,29 @@ def handle_message(event):
         item = random.choice(items)
         reply_text = f"【おみくじ結果】\n運勢：{fortune}\nラッキーアイテム：{item}"
 
-    # 3. 「サイコロ」に反応
+    # 4. 「サイコロ」に反応
     elif user_text == "サイコロ":
         num = random.randint(1, 6)
         reply_text = f"🎲 サイコロの目は「{num}」です！"
 
-    # 4. 「じゃんけん」に反応
+    # 5. 「じゃんけん」に反応
     elif user_text == "じゃんけん":
         hand = random.choice(["✊ グー", "✌️ チョキ", "✋ パー"])
         reply_text = f"じゃんけん…ポン！\nBotminは「{hand}」を出しました！"
 
-    # 5. 「ヘルプ」や「使い方」や「メニュー」に反応
+    # 6. 「ヘルプ」や「使い方」や「メニュー」に反応
     elif user_text in ["ヘルプ", "使い方", "メニュー"]:
         reply_text = (
             "【使えるキーワード一覧】\n"
-            "・割り勘計算\n"
+            "・ルーレット（例：ルーレット Aさん Bさん）\n"
+            "・割り勘計算（例：割り勘 12000 4）\n"
             "・おみくじ\n"
             "・サイコロ\n"
             "・じゃんけん\n"
             "その他の言葉はオウム返しします！"
         )
 
-    # 6. それ以外の言葉
+    # 7. それ以外の言葉
     else:
         reply_text = f"{user_text}"
 
