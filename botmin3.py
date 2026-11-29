@@ -19,7 +19,7 @@ handler = WebhookHandler(LINE_CHANNEL_SECRET)
 IMAGE_URLS = [
     "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true",
     "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
+    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20rainbow.png?raw=true",
 ]
 
 @app.route("/webhook", methods=['POST'])
