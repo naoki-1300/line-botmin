@@ -5,7 +5,8 @@ import math
 from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
 from linebot.exceptions import InvalidSignatureError
-from linebot.models import MessageEvent, TextMessage, TextSendMessage
+# ★追加：StickerMessage と ImageSendMessage を追加
+from linebot.models import MessageEvent, TextMessage, StickerMessage, TextSendMessage, ImageSendMessage
 
 LINE_CHANNEL_ACCESS_TOKEN = os.environ.get('LINE_CHANNEL_ACCESS_TOKEN')
 LINE_CHANNEL_SECRET = os.environ.get('LINE_CHANNEL_SECRET')
@@ -14,6 +15,9 @@ app = Flask(__name__)
 
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(LINE_CHANNEL_SECRET)
+
+# ★追加：送信したい写真のURL（https:// で始まる画像の直接URLに書き換えてください）
+IMAGE_URL = "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png"
 
 @app.route("/webhook", methods=['POST'])
 def webhook():
@@ -26,6 +30,19 @@ def webhook():
         abort(400)
 
     return 'OK'
+
+# ★追加：スタンプが送られてきたときの処理
+@handler.add(MessageEvent, message=StickerMessage)
+def handle_sticker(event):
+    # グループでスタンプに反応しすぎないよう、1対1の個人トークの時だけ写真を送る
+    if event.source.type == "user":
+        line_bot_api.reply_message(
+            event.reply_token,
+            ImageSendMessage(
+                original_content_url=IMAGE_URL,
+                preview_image_url=IMAGE_URL
+            )
+        )
 
 @handler.add(MessageEvent, message=TextMessage)
 def handle_message(event):
@@ -88,7 +105,7 @@ def handle_message(event):
         else:
             reply_text = (
                 "割り勘の使い方は「割り勘 合計金額 人数」で送信してください！\n"
-                "例：割り勘 1200 4"
+                "例：割り勘 12000 4"
             )
 
     # 3. 「おみくじ」に反応
