@@ -68,7 +68,7 @@ def handle_message(event):
     else:
         user_text = raw_text
 
-    # ★変更：「サカバンバスピス」または「さかばんばすぴす」とだけ送られた場合に反応して写真を送信
+    # 「サカバンバスピス」または「さかばんばすぴす」とだけ送られた場合に反応して写真を送信
     if user_text in ["サカバンバスピス", "さかばんばすぴす"]:
         selected_image = random.choice(IMAGE_URLS)
         line_bot_api.reply_message(
@@ -80,10 +80,17 @@ def handle_message(event):
         )
         return  # 写真を送ったらここで処理を終了する
 
+    # ★追加：「自己紹介」から始まる文章に反応
+    elif user_text.startswith("自己紹介"):
+        reply_text = (
+            "こんにちは！Botmin（ボットミン）です🤖\n"
+            "ルーレットや割り勘計算、おみくじなどで皆さんのトークを盛り上げます！\n"
+            "使える機能は「ヘルプ」と送って確認してね！"
+        )
+
     # 1. ルーレット機能（「ルーレット ラーメン カレー 寿司」のようにスペース区切りで送信）
     elif user_text.startswith("ルーレット"):
         parts = user_text.split()
-        # 選択肢が2つ以上ある場合のみルーレットを回す
         if len(parts) >= 3:
             candidates = parts[1:]
             winner = random.choice(candidates)
@@ -91,7 +98,6 @@ def handle_message(event):
                 f"🎯 【ルーレット結果】\n"
                 f"「{winner}」"
             )
-        # 「ルーレット」だけ、または選択肢が1つだけの場合
         else:
             reply_text = (
                 "ルーレットを回すには、選択肢を2つ以上スペースで区切って入力してください！\n"
@@ -145,6 +151,7 @@ def handle_message(event):
     elif user_text in ["ヘルプ", "使い方", "メニュー"]:
         reply_text = (
             "【使えるキーワード一覧】\n"
+            "・自己紹介\n"
             "・ルーレット（例：ルーレット ラーメン カレー 寿司）\n"
             "・割り勘計算\n（例：割り勘 1200 4）\n"
             "・おみくじ\n"
