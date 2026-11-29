@@ -17,9 +17,9 @@ handler = WebhookHandler(LINE_CHANNEL_SECRET)
 
 # 送信したい写真のURLリスト（末尾に ?raw=true をつけて追加していけます）
 IMAGE_URLS = [
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true",
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20rainbow.png?raw=true",
+    "https://github.com",
+    "https://github.com",
+    "https://github.com",
 ]
 
 @app.route("/webhook", methods=['POST'])
@@ -80,7 +80,12 @@ def handle_message(event):
         )
         return  # 写真を送ったらここで処理を終了する
 
-    # ★追加：「自己紹介」から始まる文章に反応
+    # ★追加：「Pythonコード」と送られた場合に自分自身のコードを送信（メニュー非掲載）
+    elif user_text.lower() == "pythonコード":
+        with open(__file__, "r", encoding="utf-8") as f:
+            reply_text = f.read()
+
+    # 「自己紹介」から始まる文章に反応
     elif user_text.startswith("自己紹介"):
         reply_text = (
             "こんにちは！中條直樹によって作られたBotmin（ボットミン）です！\n"
