@@ -38,8 +38,8 @@ def handle_message(event):
         # 全角＠と全角カッコを半角に統一
         normalized = raw_text.replace("＠", "@").replace("（", "(").replace("）", ")")
         
-        # 「@ボットミン(Bata)」「@ボットミン」「@botmin」のいずれかが含まれているか確認
-        mention_pattern = r"@(ボットミン\(Bata\)|ボットミン|botmin)"
+        # 「@ボットミン」「@botmin」および後ろの「(Beta)」「(Bata)」（スペースあり・なし両方）に対応
+        mention_pattern = r"@(ボットミン|botmin)(\s*\((Beta|Bata)\))?"
         if not re.search(mention_pattern, normalized, flags=re.IGNORECASE):
             return  # 含まれていなければ何もせず終了
 
