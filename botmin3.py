@@ -33,17 +33,18 @@ def handle_message(event):
     raw_text = event.message.text.replace("　", " ").strip()
     source_type = event.source.type  # "user"（個人）, "group"（グループ）, "room"（複数人）
 
-    # グループ・複数人トークの場合は「@ボットミン」か「@botmin」がある時だけ反応する
+    # グループ・複数人トークの場合はメンションがある時だけ反応する
     if source_type in ["group", "room"]:
-        # 全角＠を半角@に統一
-        normalized = raw_text.replace("＠", "@")
+        # 全角＠と全角カッコを半角に統一
+        normalized = raw_text.replace("＠", "@").replace("（", "(").replace("）", ")")
         
-        # 「@ボットミン」または「@botmin」（大文字・小文字区別なし）が含まれているか確認
-        if not re.search(r"@(ボットミン|botmin)", normalized, flags=re.IGNORECASE):
+        # 「@ボットミン(Bata)」「@ボットミン」「@botmin」のいずれかが含まれているか確認
+        mention_pattern = r"@(ボットミン\(Bata\)|ボットミン|botmin)"
+        if not re.search(mention_pattern, normalized, flags=re.IGNORECASE):
             return  # 含まれていなければ何もせず終了
 
         # コマンド判定しやすいようにメンション部分を取り除く
-        user_text = re.sub(r"@(ボットミン|botmin)", "", normalized, flags=re.IGNORECASE).strip()
+        user_text = re.sub(mention_pattern, "", normalized, flags=re.IGNORECASE).strip()
     else:
         user_text = raw_text
 
