@@ -5,7 +5,6 @@ import math
 from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
 from linebot.exceptions import InvalidSignatureError
-# ★追加：StickerMessage と ImageSendMessage を追加
 from linebot.models import MessageEvent, TextMessage, StickerMessage, TextSendMessage, ImageSendMessage
 
 LINE_CHANNEL_ACCESS_TOKEN = os.environ.get('LINE_CHANNEL_ACCESS_TOKEN')
@@ -16,8 +15,12 @@ app = Flask(__name__)
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(LINE_CHANNEL_SECRET)
 
-# ★追加：送信したい写真のURL（https:// で始まる画像の直接URLに書き換えてください）
-IMAGE_URL = "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true"
+# ★変更：送信したい写真のURLリスト（末尾に ?raw=true をつけて追加していけます）
+IMAGE_URLS = [
+    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true",
+    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
+    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20rainbow.png?raw=true",
+]
 
 @app.route("/webhook", methods=['POST'])
 def webhook():
@@ -31,16 +34,17 @@ def webhook():
 
     return 'OK'
 
-# ★追加：スタンプが送られてきたときの処理
+# スタンプが送られてきたときの処理
 @handler.add(MessageEvent, message=StickerMessage)
 def handle_sticker(event):
-    # グループでスタンプに反応しすぎないよう、1対1の個人トークの時だけ写真を送る
     if event.source.type == "user":
+        # ★変更：リストの中からランダムで1枚のURLを選ぶ
+        selected_image = random.choice(IMAGE_URLS)
         line_bot_api.reply_message(
             event.reply_token,
             ImageSendMessage(
-                original_content_url=IMAGE_URL,
-                preview_image_url=IMAGE_URL
+                original_content_url=selected_image,
+                preview_image_url=selected_image
             )
         )
 
