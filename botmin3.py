@@ -17,9 +17,9 @@ handler = WebhookHandler(LINE_CHANNEL_SECRET)
 
 # 送信したい写真のURLリスト（末尾に ?raw=true をつけて追加していけます）
 IMAGE_URLS = [
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban.png?raw=true",
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20inversion.png?raw=true",
-    "https://github.com/naoki-1300/line-botmin/blob/main/sakaban%20rainbow.png?raw=true",
+    "https://github.com",
+    "https://github.com",
+    "https://github.com",
 ]
 
 @app.route("/webhook", methods=['POST'])
@@ -68,8 +68,8 @@ def handle_message(event):
     else:
         user_text = raw_text
 
-    # ★変更：「サカバンバスピス」または「さかばんばすぴす」が含まれる文章に反応して写真を送信
-    if "サカバンバスピス" in user_text or "さかばんばすぴす" in user_text:
+    # ★変更：「サカバンバスピス」または「さかばんばすぴす」とだけ送られた場合に反応して写真を送信
+    if user_text in ["サカバンバスピス", "さかばんばすぴす"]:
         selected_image = random.choice(IMAGE_URLS)
         line_bot_api.reply_message(
             event.reply_token,
