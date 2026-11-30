@@ -147,7 +147,23 @@ def handle_message(event):
         )
         return  # 写真を送ったらここで処理を終了する
 
-    # 8. 「ヘルプ」や「使い方」や「メニュー」に反応
+    # 8. 「Pythonコード」と送られた場合にPython風の解説＋GitHubリンクを送信（スペースや全角スペースに対応）
+    elif user_text.lower().replace(" ", "").replace(" ", "").startswith("pythonコード"):
+        reply_text = (
+            "# Botmin System Info\n"
+            "bot_info = {\n"
+            '    "name": "Botmin",\n'
+            '    "language": "Python 3",\n'
+            '    "framework": "Flask",\n'
+            '    "library": "line-bot-sdk",\n'
+            '    "server": "Render"\n'
+            "}\n\n"
+            "# ソースコード全文はこちら (GitHub)\n"
+            'source_url = "https://github.com/naoki-1300/line-botmin/blob/main/botmin3.py"\n'
+            "print(source_url)"
+        )
+
+    # 9. 「ヘルプ」や「使い方」や「メニュー」に反応
     elif user_text in ["ヘルプ", "使い方", "メニュー"]:
         reply_text = (
             "【使えるキーワード一覧】\n"
@@ -161,22 +177,6 @@ def handle_message(event):
             "その他の言葉はオウム返しします！\n\n"
             "【注意】\n"
             "botの起動に30秒から1分かかるため、最初の1通目のメッセージに応答できない可能性があります"
-        )
-
-    # 9. ★変更：「Pythonコード」と送られた場合にPython風の解説＋GitHubリンクを送信（メニュー非掲載）
-    elif user_text.lower().startswith("pythonコード"):
-        reply_text = (
-            "# Botmin System Info\n"
-            "bot_info = {\n"
-            '    "name": "Botmin",\n'
-            '    "language": "Python 3",\n'
-            '    "framework": "Flask",\n'
-            '    "library": "line-bot-sdk",\n'
-            '    "server": "Render"\n'
-            "}\n\n"
-            "# ソースコード全文はこちら (GitHub)\n"
-            'source_url = "https://github.com/naoki-1300/line-botmin/blob/main/botmin3.py"\n'
-            "print(source_url)"
         )
 
     # 10. それ以外の言葉
