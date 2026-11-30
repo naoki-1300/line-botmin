@@ -126,7 +126,7 @@ def handle_message(event):
             if re.match(r'^[\d\+\-\*\/\(\)\.\s]+$', expression):
                 try:
                     result = eval(expression)
-                    reply_text = f"🧮 計算結果\n{expression} = {result}"
+                    reply_text = f"【計算結果】\n{expression} = {result}"
                 except Exception:
                     reply_text = "計算式が正しくありません！（例：計算 100 * 5）"
             else:
